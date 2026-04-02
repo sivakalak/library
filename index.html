@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Library Management System</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f') no-repeat center center fixed;
+    background-size: cover;
+    text-align: center;
+}
+.container {
+    background: rgba(255,255,255,0.9);
+    width: 80%;
+    margin: auto;
+    padding: 20px;
+    border-radius: 15px;
+}
+h1 {
+    background: linear-gradient(to right, #ff512f, #dd2476);
+    color: white;
+    padding: 10px;
+}
+h2 {
+    background: #ffd369;
+    padding: 5px;
+}
+input {
+    padding: 8px;
+    margin: 5px;
+}
+button {
+    padding: 8px;
+    background: #667eea;
+    color: white;
+    border: none;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+th, td {
+    border: 1px solid black;
+    padding: 8px;
+}
+th {
+    background: #ddd;
+}
+.delete {
+    color: red;
+    cursor: pointer;
+}
+.back {
+    display: inline-block;
+    margin: 10px;
+    padding: 5px 10px;
+    background: black;
+    color: white;
+    cursor: pointer;
+}
+</style>
+
+<script>
+let books = [];
+let filteredBooks = null;
+
+// Load data
+function loadBooks() {
+    let data = localStorage.getItem("books");
+    if (data) {
+        books = JSON.parse(data);
+    }
+    displayBooks(books);
+}
+
+// Save data
+function saveBooks() {
+    localStorage.setItem("books", JSON.stringify(books));
+}
+
+// Display books
+function displayBooks(data) {
+    let table = document.getElementById("table");
+
+    table.innerHTML = `
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Author</th>
+        <th>Rack Number</th>
+        <th>Action</th>
+    </tr>`;
+
+    data.forEach((b, index) => {
+        let row = table.insertRow();
+        row.insertCell(0).innerHTML = b.id;
+        row.insertCell(1).innerHTML = b.name;
+        row.insertCell(2).innerHTML = b.author;
+        row.insertCell(3).innerHTML = b.rack;
+        row.insertCell(4).innerHTML = `<span class="delete" onclick="deleteBook(${index})">🗑️</span>`;
+    });
+}
+
+// Add book
+function addBook() {
+    let id = document.getElementById("id").value;
+    let name = document.getElementById("name").value;
+    let author = document.getElementById("author").value;
+    let rack = document.getElementById("rack").value;
+
+    if(id && name && author && rack){
+        books.push({id, name, author, rack});
+        saveBooks();
+        displayBooks(books);
+
+        document.getElementById("id").value="";
+        document.getElementById("name").value="";
+        document.getElementById("author").value="";
+        document.getElementById("rack").value="";
+    }
+}
+
+// Delete book
+function deleteBook(index) {
+    books.splice(index, 1);
+    saveBooks();
+    displayBooks(books);
+}
+
+// Search book
+function searchBook() {
+    let keyword = document.getElementById("search").value.toLowerCase();
+
+    filteredBooks = books.filter(b =>
+        b.name.toLowerCase().includes(keyword)
+    );
+
+    displayBooks(filteredBooks);
+
+    document.getElementById("backBtn").style.display = "inline-block";
+}
+
+// Back to all books
+function showAll() {
+    displayBooks(books);
+    document.getElementById("backBtn").style.display = "none";
+    document.getElementById("search").value = "";
+}
+
+// Load on start
+window.onload = loadBooks;
+</script>
+
+</head>
+
+<body>
+
+<div class="container">
+<h1>📚 Library Management System</h1>
+
+<h2>Add Book</h2>
+<input id="id" placeholder="ID">
+<input id="name" placeholder="Name">
+<input id="author" placeholder="Author">
+<input id="rack" placeholder="Rack Number">
+<button onclick="addBook()">Add</button>
+
+<h2>🔍 Search</h2>
+<input id="search" placeholder="Search by book name">
+<button onclick="searchBook()">Search</button>
+
+<br>
+<span id="backBtn" class="back" onclick="showAll()" style="display:none;">⬅ Back</span>
+
+<h2>Books</h2>
+<table id="table"></table>
+
+</div>
+
+</body>
+</html>
